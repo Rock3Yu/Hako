@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cfe3ea">
+<title>箱庭 · 日本街角</title>
+<meta name="description" content="悬浮底座上的微缩沙盘：日本街角、京都宇治、北京胡同、上海弄堂">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 11 16 5l12 6-12 6z' fill='%23f3b9c6'/%3E%3Cpath d='M4 11v10l12 6V17z' fill='%233f8f86'/%3E%3Cpath d='M28 11v10l-12 6V17z' fill='%232f6f69'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: 60 66 72; --paper: 255 255 255; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity .9s ease; outline: none; }
+  body.ready canvas#view { opacity: 1; }
+  body.swap canvas#view { opacity: 0; transition-duration: .35s; }
+  #switch {
+    position: fixed; left: 50%; width: max-content; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 22px;
+    background: rgb(var(--paper) / .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: rgb(var(--ink)); transition: color 1.5s, background 1.5s, opacity .6s; opacity: 0;
+  }
+  body.ready #switch { opacity: .8; }
+  #switch:hover, #switch:focus-within { opacity: 1 !important; }
+  #switch button {
+    all: unset; box-sizing: border-box; width: 36px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border-radius: 16px; cursor: pointer; transition: background .3s; -webkit-tap-highlight-color: transparent;
+  }
+  #switch div { display: flex; gap: 2px; }
+  #switch button.place { width: auto; padding: 0 10px; font: 500 12px/1 system-ui, "PingFang SC", sans-serif; letter-spacing: .04em; white-space: nowrap; }
+  #switch button.place span { height: 17px; line-height: 17px; }
+  #switch kbd { font: 500 10px/1 ui-monospace, "SF Mono", Menlo, monospace; opacity: .62; }
+  #switch button:hover { background: rgb(var(--ink) / .1); }
+  #switch button:focus-visible { box-shadow: 0 0 0 2px rgb(var(--ink) / .7); }
+  #switch button[aria-pressed="true"]:is(.mood, .place) { background: rgb(var(--ink) / .16); }
+  #switch i { width: 1px; height: 16px; margin: 0 3px; background: rgb(var(--ink) / .25); }
+  #switch svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  /* 收起：只剩一个小箭头 */
+  #switch.folded { padding: 0; }
+  body.ready #switch.folded { opacity: .45; }
+  #switch.folded :is(i, kbd, button:not(.fold)) { display: none; }
+  #switch.folded button.fold { width: 44px; height: 24px; }
+  #switch.folded .fold svg { transform: rotate(180deg); }
+  /* 触屏没有键盘，不显示键标，按钮放大 */
+  @media (hover: none) and (pointer: coarse) { #switch kbd { display: none; } #switch button { width: 42px; height: 42px; } #switch button.place { padding: 0 13px; } #switch.folded button.fold { width: 56px; height: 36px; } }
+  /* 手机竖屏放不下一行：氛围和声音一行，地点一行 */
+  @media (max-width: 460px) { #switch { flex-wrap: wrap; justify-content: center; width: max-content; max-width: 290px; } #switch i { display: none; } #switch div:nth-of-type(2) { order: 1; } #switch.folded div:not(:last-child) { display: none; } }
+  .note { position: fixed; inset: 0; display: none; place-items: center; font: 15px/1.7 system-ui, sans-serif; color: #3c4248; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="日本街角微缩沙盘，可拖动旋转、滚轮缩放"></canvas>
+<nav id="switch" aria-label="地点和氛围切换"></nav>
+<div class="note" id="wait">显卡正忙，马上再试…</div>
+<div class="note" id="fail">沙盘画不出来：WebGL 2 没有开启，或显卡暂时不可用。<br>刷新一下，或换新版 Chrome、Safari、Edge 再试。</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
